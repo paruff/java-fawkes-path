@@ -65,18 +65,25 @@ The service will start on `http://localhost:8080`
 - `GET /actuator/health` - Spring Actuator health
 - `GET /actuator/prometheus` - Prometheus metrics
 
-## Docker
+## Container Image
+
+The Fawkes golden path builds the image with Cloud Native Buildpacks (Paketo), so the repo has no Dockerfile.
+Paketo's Maven and Spring Boot buildpacks build and start the jar on Java 21. The image carries a JDK because
+`Application.main` attaches the OpenTelemetry Java agent with runtime-attach, which needs one.
 
 ### Build Image
 
 ```bash
-docker build -t java-fawkes-path:latest .
+pack build java-fawkes-path:dev \
+  --builder paketobuildpacks/ubuntu-noble-builder:0.0.249 \
+  --env BP_JVM_VERSION=21 \
+  --env BP_JVM_TYPE=JDK
 ```
 
 ### Run Container
 
 ```bash
-docker run -p 8080:8080 java-fawkes-path:latest
+docker run -p 8080:8080 java-fawkes-path:dev
 ```
 
 ## Deployment
@@ -113,14 +120,14 @@ argocd app get java-fawkes-path
 
 ## CI/CD Pipeline
 
-The Jenkins pipeline runs on every commit to `main`:
+GitHub Actions builds and tests with Maven on every pull request. The Fawkes Tekton golden path runs on every
+commit to `main`:
 
-1. **Build**: Compile and package the application
-2. **Test**: Run unit and BDD tests
-3. **Scan**: SonarQube SAST and Trivy container scan
-4. **Package**: Build Docker image
-5. **Publish**: Push to Harbor registry
-6. **Deploy**: Update GitOps repository
+1. **Test**: Run unit and BDD tests with Maven
+2. **Scan**: SonarQube SAST and a secrets scan
+3. **Package**: Build the image with Cloud Native Buildpacks
+4. **Publish**: Push to ghcr.io, scan it with Trivy, sign it and attach an SBOM
+5. **Deploy**: Update the image tag in java-fawkes-path-gitops
 
 ## Project Structure
 
@@ -148,7 +155,6 @@ The Jenkins pipeline runs on every commit to `main`:
 │   ├── deployment.yaml
 │   ├── service.yaml
 │   └── ingress.yaml
-├── Dockerfile
 ├── Jenkinsfile
 ├── pom.xml
 └── catalog-info.yaml
