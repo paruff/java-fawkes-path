@@ -10,7 +10,7 @@ This is a Spring Boot microservice following the Fawkes Golden Path. It includes
 - ✅ Prometheus metrics via Spring Actuator
 - ✅ Docker containerization
 - ✅ Kubernetes manifests
-- ✅ CI/CD pipeline via Jenkins
+- ✅ CI/CD pipeline via Tekton
 - ✅ Unit tests and BDD tests with Cucumber
 - ✅ Security scanning with SonarQube and Trivy
 
